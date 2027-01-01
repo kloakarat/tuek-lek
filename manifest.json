@@ -1,0 +1,1 @@
+{"name": "ตึกเล็กริมคลอง", "short_name": "ตึกริมคลอง", "start_url": "./index.html", "display": "standalone", "orientation": "portrait", "background_color": "#143c40", "theme_color": "#8c2f26", "icons": [{"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
