@@ -44,6 +44,15 @@ header i{font-style:normal}header img{width:18px;height:18px}
 #rail hr{flex:1;border:0;margin:0}#rail .z{font-size:20px}
 #stage{flex:1;position:relative;overflow:hidden;min-height:0}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated;display:block}
+#mfx{position:absolute;left:calc(60px + env(safe-area-inset-left,0px));top:4px;z-index:3;pointer-events:none;height:0}
+#mfx b{position:absolute;left:0;top:0;white-space:nowrap;font-size:17px;text-shadow:0 2px 0 var(--line),2px 0 0 var(--line),-2px 0 0 var(--line),0 -2px 0 var(--line);animation:mUp 1.25s ease-out forwards}
+#mfx .up{color:#ffd84a}#mfx .dn{color:#ff8a78;animation-name:mDn}#mfx .big{font-size:24px}
+#mfx i{position:absolute;width:8px;height:8px;background:#ffcf4a;box-shadow:inset -2px -2px #d98a10;animation:mCo .9s cubic-bezier(.2,.7,.5,1) forwards}
+@keyframes mUp{0%{transform:translateY(34px) scale(.7);opacity:0}18%{transform:translateY(20px) scale(1.12);opacity:1}35%{transform:translateY(16px) scale(1)}75%{opacity:1}100%{transform:translateY(-6px);opacity:0}}
+@keyframes mDn{0%{transform:translateY(4px) scale(1.15);opacity:0}12%{opacity:1;transform:translate(-4px,6px)}22%{transform:translate(4px,8px)}32%{transform:translate(-2px,10px)}75%{opacity:1}100%{transform:translateY(40px);opacity:0}}
+@keyframes mCo{from{transform:translate(0,30px);opacity:1}70%{opacity:1}to{transform:translate(var(--x),var(--y));opacity:0}}
+#coin.up{animation:cUp .45s}#coin.dn{animation:cDn .45s}#coin{display:inline-block}
+@keyframes cUp{30%{transform:scale(1.22);color:#ffd84a}}@keyframes cDn{20%{transform:translateX(-3px);color:#ff9a85}45%{transform:translateX(3px);color:#ff9a85}70%{transform:translateX(-2px)}}
 #hint{z-index:2;position:absolute;left:8px;right:8px;top:8px;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--deep);padding:6px 6px 6px 14px}
 #bClock{position:absolute;right:calc(6px + env(safe-area-inset-right,0px));top:6px;height:44px;padding:0;background:none;display:flex;align-items:flex-start}#bClock span{display:flex;align-items:center;gap:6px;background:var(--deep);box-shadow:0 0 0 2px var(--line);padding:3px 9px;font-size:13px;font-weight:700;white-space:nowrap}#bClock i{width:10px;height:10px;background:var(--mango)}#bClock i.n{background:#b9cdf0;border-radius:50%}
 #bCrew{position:absolute;right:calc(6px + env(safe-area-inset-right,0px));top:38px;height:44px;padding:0;display:flex;align-items:flex-start}#bCrew span{display:flex;align-items:center;gap:5px;background:var(--deep);box-shadow:0 0 0 2px var(--line);padding:3px 9px;font-size:13px;font-weight:700}#bCrew img{width:16px;height:16px}#bCrew .no{color:#ffb0a0}
@@ -57,7 +66,7 @@ header i{font-style:normal}header img{width:18px;height:18px}
 <button id="bClock" aria-label="เวลาในเกม"><span><i id="ckI"></i><b id="ck"></b></span></button><button id="bCrew" aria-label="จำนวนช่าง"><span><img data-i="crew" class="px" alt=""><b id="cr"></b></span></button><button id="bSpd" aria-label="ความเร็วเวลา"><span id="sp"></span></button><button class="alt" id="bHome" hidden>กลับตึก</button>
 <div id="hint" hidden><span id="hintt"></span><button class="alt" id="cancel">ยกเลิก</button></div>
 <div id="toast" role="status"></div></main>
-<aside id="rail"><button id="bBuild"><img data-i="ham" class="px" alt="">สร้าง</button><button id="bFloor"><img data-i="flo" class="px" alt=""><span id="fLab"></span><small id="fSub"></small></button><button id="bGong"><img data-i="gong" class="px" alt=""><span id="gLab"></span><small id="gSub"></small></button><button id="bMenu"><img data-i="book" class="px" alt="">สมุด</button><button id="bSet"><img data-i="gear" class="px" alt="">ตั้งค่า</button><hr><button class="z" id="zIn" aria-label="ซูมเข้า">+</button><button class="z" id="zOut" aria-label="ซูมออก">−</button></aside></div>
+<div id="mfx" aria-hidden="true"></div><aside id="rail"><button id="bBuild"><img data-i="ham" class="px" alt="">สร้าง</button><button id="bFloor"><img data-i="flo" class="px" alt=""><span id="fLab"></span><small id="fSub"></small></button><button id="bGong"><img data-i="gong" class="px" alt=""><span id="gLab"></span><small id="gSub"></small></button><button id="bMenu"><img data-i="book" class="px" alt="">สมุด</button><button id="bSet"><img data-i="gear" class="px" alt="">ตั้งค่า</button><hr><button class="z" id="zIn" aria-label="ซูมเข้า">+</button><button class="z" id="zOut" aria-label="ซูมออก">−</button></aside></div>
 <style>
 #veil{position:fixed;inset:0;background:#0b2528b0;display:flex;align-items:flex-end;justify-content:center;z-index:5}
 #sheet{background:var(--deep);border-top:4px solid var(--mango);width:100%;max-width:620px;max-height:58%;display:flex;flex-direction:column}
@@ -147,7 +156,7 @@ const quest=i=>{if(i<Q.length)return Q[i];const k=i-Q.length,r=(k/4|0)+1;return[
 const qText=([k,id,n])=>({room:()=>`มี${T[id].n} ${n} ห้อง`,pop:()=>`มีผู้อยู่อาศัย ${n} คน`,floor:()=>`ตึกสูง ${n} ชั้น`,base:()=>`ใต้ดิน ${n} ชั้น`,tip:()=>`เก็บทิป ${n} ครั้ง`,lv:()=>`อัปเกรดห้องถึง Lv.${n}`,inc:()=>`รายได้ ${fmt(n)}/วิ`,count:()=>`มี ${n} ห้อง`})[k]();
 const qNow=([k,id])=>({room:()=>S.rooms.filter(r=>r.id===id&&!r.end).length,pop:()=>E.pop,floor:()=>S.f,base:()=>S.b,tip:()=>S.tips,lv:()=>Math.max(0,...S.rooms.map(r=>r.lv)),inc:()=>E.inc,count:()=>S.rooms.filter(r=>!r.end).length})[k]();
 
-const fresh=g=>({v:3,g:g||0,coins:2500,earned:0,f:0,b:0,tips:0,done:[],st:{},w:{},lt:-1,tr:0,mk:0,fair:0,gong:5,clk:420,d0:0,bf:{},sand:0,sol:0,maid:0,spd:1,bus:0,van:0,y0:0,bill:null,loan:null,cctv:false,safe:0,hz:0,wall:0,sh:0,shk:0,music:true,vm:.6,vs:.8,job:null,offer:null,rel:[],cb:[],boost:0,cool:0,mute:false,t:Date.now(),
+const fresh=g=>({v:3,g:g||0,coins:3000,earned:0,f:0,b:0,tips:0,done:[],st:{},w:{},lt:-1,tr:0,mk:0,fair:0,gong:5,clk:420,d0:0,bf:{},sand:0,sol:0,maid:0,spd:1,bus:0,van:0,y0:0,bill:null,loan:null,cctv:false,safe:0,hz:0,wall:0,sh:0,shk:0,music:true,vm:.6,vs:.8,job:null,offer:null,rel:[],cb:[],boost:0,cool:0,mute:false,t:Date.now(),
  rooms:[]});
 function clean(o){
  if(!o||typeof o!=='object'||!Array.isArray(o.rooms))return null;
@@ -201,8 +210,8 @@ const secs=(k,w)=>1/speed()*(.4+.6*w/N)*(k==='f'?Math.min(240,12*1.25**(S.f-2)):
 const xCost=f=>extra()*1.1*(f>=0?500*1.9**(f-2):800*2.1**(-f-2));
 const lCost=()=>S.lt<0?600:350*1.6**(S.lt-1), sCost=()=>3000*4**S.tr;
 const upCost=r=>T[r.id].cost*.9*1.7**(r.lv-1);
-/* ไม่มีช่างของตึก ต้องจ้างผู้รับเหมา แพงขึ้น 40% (ยกเว้นห้องช่าง) */
-const CON=.4, extra=()=>crew()?1:1+CON;
+/* ไม่มีช่างของตึก ต้องจ้างผู้รับเหมา แพงขึ้น 80% (ยกเว้นห้องช่าง) */
+const CON=.8, extra=()=>crew()?1:1+CON;
 const price=id=>id==='lobby'?0:(id==='fix'?1:extra())*T[id].cost*GROW**S.rooms.filter(r=>r.id===id).length;
 const fCost=()=>extra()*500*1.9**(S.f-2), bCost=()=>extra()*800*2.1**(S.b-1);
 function calc(){
@@ -509,7 +518,7 @@ function tap(px,py){
  const f=-Math.floor(wy/H)-1,u=Math.floor(x/U);
  if(place){const w=T[place.id].w;let best=null;for(let s=u-w+1;s<=u;s++)if(free(place.id,f,s,place.mv)&&(best===null||Math.abs(s+w/2-x/U)<Math.abs(best+w/2-x/U)))best=s;
   if(best===null){toast('วางตรงนี้ไม่ได้');return}
-  if(place.mv){place.mv.f=f;place.mv.x=best;pop(...rc(place.mv))}else{const l=lack(place.id,f);if(l){toast(l);return}S.coins-=price(place.id);const d=rTime(place.id),r={id:place.id,f,x:best,lv:1,dur:d,end:Date.now()+d*1000};S.rooms.push(r);pop(...rc(r));toast(`กำลังสร้าง${T[place.id].n} ${Math.ceil(d)} วินาที แตะช่วยช่างได้`)}
+  if(place.mv){place.mv.f=f;place.mv.x=best;pop(...rc(place.mv))}else{const l=lack(place.id,f);if(l){toast(l);return}S.coins-=price(place.id);const d=rTime(place.id),r={id:place.id,f,x:best,lv:1,dur:d,end:Date.now()+d*1000};S.rooms.push(r);pop(...rc(r));toast(`กำลังสร้าง${T[place.id].n} ${Math.ceil(d)} วินาที แตะเร่งได้ ครั้งละ ${fmt(roomTap(r))}`)}
   const pid=place.id,cs=combos(pid,f,best,place.mv);beep(520,.12);endPlace();if(cs.length){const nw=cs.filter(i=>!S.cb.includes(i));S.cb=[...new Set([...S.cb,...cs])];beep(1040,.25);toast(`${nw.length?'เจอคู่ใหม่ ':''}${CB[cs[0]][2]} +${CB[cs[0]][3]}%`)}calc();{const o=S.rooms.find(r=>r.id===pid&&r.f===f&&r.x===best),n=o?grp(o):1;if(o&&o.end);else if(n>1)toast(`รวมพลัง${T[pid].n} ${n} ห้อง แรงขึ้น x${gm(o)}`);else if(T[pid].jobs&&E.staff<1)toast(`จ้างคนนอก ${E.hire} คน เสียค่าจ้าง ${fmt(E.wage)}/วิ สร้างห้องพักเพิ่มเพื่อประหยัด`)}ui();save();return}
 
  const wx=x+27;
@@ -520,7 +529,7 @@ function tap(px,py){
  {const k=!place&&bike();if(k&&wx>k.x-4&&wx<k.x+28&&wy>-40&&wy<5){loanSheet();return}}
  {const k=!place&&truck();if(k&&wx>k.x-5&&wx<k.x+51&&wy<5&&(wy>-28||wy>-43&&wx>k.x+5&&wx<k.x+23&&k.stop)){truckSheet();return}}
  if(!place&&wet&&wy>-(fl*15+6)&&wy<7){fl=Math.max(0,fl-.07);pop(x,-wy);beep(240+Math.random()*80,.06);return}
- if(!place&&wx>200&&wx<326&&wy<0&&wy>-72){const p=performance.now()/1000;if(S.tr&&p%TC>7&&p%TC<14&&fare!==Math.floor(p/TC)){fare=Math.floor(p/TC);const v=Math.max(20,E.inc*10*S.tr);earn(v);pop(240,50);beep(988,.15);toast(`ค่าโดยสาร ${fmt(v)}`);ui()}else stationSheet();return}
+ if(!place&&wx>200&&wx<326&&wy<0&&wy>-72){const p=performance.now()/1000;if(S.tr&&S.rooms.some(r=>SHOP.includes(r.id)&&isOpen(r.id)&&!r.end&&!r.bk)&&p%TC>7&&p%TC<14&&fare!==Math.floor(p/TC)){fare=Math.floor(p/TC);const v=Math.max(20,E.inc*10*S.tr);earn(v);pop(240,50);beep(988,.15);toast(`ค่าโดยสาร ${fmt(v)}`);ui()}else stationSheet();return}
  if(!place&&wx>-31&&wx<-13&&wy>-52&&wy<3){shrineSheet();return}
  if(!place&&wx>-226&&wx<-116&&wy>-40&&wy<18){marketSheet();return}
  if(!place&&wx>-430&&wx<-264&&wy>-92&&wy<4){fairSheet();return}
@@ -528,7 +537,7 @@ function tap(px,py){
  if(x>-29&&x<172&&(f===S.f||f===S.f+1||f===-S.b-1||f===-S.b-2)){const k=f>=S.f?'f':'b';if(S.job&&S.job.k===k){hammer(x,wy);return}if(S.job){toast('ช่างกำลังทำงานอีกจุดอยู่');return}if(k==='f')floorPick();else dig();return}
  if(f<S.f&&f>=-S.b&&(x<0&&x>-27||u>=W(f)&&x<172)){floorSheet(f);return}
  const r=S.rooms.find(r=>r.f===f&&u>=r.x&&u<r.x+T[r.id].w);
- if(r&&ghost&&ghost.r===r){pop(x,-wy);shoo()}else if(r&&r.vac)adSheet(r);else if(r&&r.end){r.end-=Math.max(350,r.dur*25);pop(x,-wy);beep(190+Math.random()*110,.05);if(Date.now()>=r.end){quiet=Date.now()+700;roomDone(r)}}else if(r&&r.bk&&!(r.fx>0))send(r);else if(r)roomSheet(r);else if(u>=0&&u<N&&f<S.f&&f>=-S.b)buildSheet()}
+ if(r&&ghost&&ghost.r===r){pop(x,-wy);shoo()}else if(r&&r.vac)adSheet(r);else if(r&&r.end){if(!rush(roomTap(r)))return;r.end-=Math.max(350,r.dur*25);pop(x,-wy);beep(190+Math.random()*110,.05);if(Date.now()>=r.end){quiet=Date.now()+700;roomDone(r)}}else if(r&&r.bk&&!(r.fx>0))send(r);else if(r)roomSheet(r);else if(u>=0&&u<N&&f<S.f&&f>=-S.b)buildSheet()}
 {let d=null,pin=null;const P=new Map(),at=e=>{const b=cv.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}};
  const two=()=>{const[a,b]=[...P.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y))}},hold=(p,m)=>({x:p.x,y:p.y,c:cam,h:cx,m});
  cv.addEventListener('pointerdown',e=>{if(P.size>1)return;P.set(e.pointerId,at(e));try{cv.setPointerCapture(e.pointerId)}catch{}
@@ -542,9 +551,12 @@ function tap(px,py){
  cv.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){cam+=e.key==='ArrowUp'?-20:20;clampCam();e.preventDefault()}if(e.key==='+'||e.key==='=')zoomMid(1.3);if(e.key==='-')zoomMid(1/1.3);if(e.key==='ArrowLeft'||e.key==='ArrowRight'){cx+=e.key==='ArrowLeft'?-24:24;clampCam();e.preventDefault()}})}
 
 /* ===== สร้างชั้น ===== */
-function hammer(x,wy){const J=S.job;J.end-=Math.max(600,J.dur*25);pop(x,-wy);beep(180+Math.random()*120,.05);if(J.end<=Date.now())finish();else ui()}
+/* แตะเร่งงาน: เร็วขึ้น 2.5% ต่อครั้ง จ่าย 1% ของค่าก่อสร้าง */
+const jobTap=()=>{const J=S.job;return Math.max(2,Math.round((J.k==='f'?fCost():J.k==='b'?bCost():xCost(J.f))*(J.k==='x'?J.w-W(J.f):J.w)/N*.01))}, roomTap=r=>Math.max(1,Math.round(T[r.id].cost*.01*Math.sqrt(r.lv)));
+function rush(v){if(S.coins<v){toast(`เร่งงานครั้งละ ${fmt(v)} เหรียญไม่พอ รอช่างทำต่อ`);return false}S.coins-=v;return true}
+function hammer(x,wy){const J=S.job;if(!rush(jobTap()))return;J.end-=Math.max(600,J.dur*25);pop(x,-wy);beep(180+Math.random()*120,.05);if(J.end<=Date.now())finish();else ui()}
 function look(k,f){cx=-HX();cam=k==='f'?-(S.f+1)*H-64:k==='b'?(S.b+1)*H+30-vh:-(f+1)*H-vh*.4;clampCam()}
-function begin(k,st,w,f){const d=secs(k,w);S.job={k,st,w,f:f||0,dur:d,end:Date.now()+d*1000};close();look(k,f);beep(300,.2);toast('แตะรัวๆ ที่จุดก่อสร้างเพื่อช่วยช่าง');ui();save()}
+function begin(k,st,w,f){const d=secs(k,w);S.job={k,st,w,f:f||0,dur:d,end:Date.now()+d*1000};close();look(k,f);beep(300,.2);toast(`ช่างเริ่มงานแล้ว แตะเร่งได้ ครั้งละ ${fmt(jobTap())}`);ui();save()}
 /* หน้ายืนยัน: ws=ความกว้างที่เลือกได้, cost/time รับความกว้าง */
 function ask({title,pic,text,ws,cost,time,yes,go,back}){let w=ws?ws[ws.length-1]:N;const pr=el('dl'),seg=el('div',{className:'row'}),ok=el('button',{className:'go'}),no=el('button',{className:'alt',textContent:back?'ย้อนกลับ':'ยกเลิก'});
  const ren=()=>{const rows=[['ราคา',fmt(cost(w))],['เหรียญที่เหลือ',S.coins>=cost(w)?fmt(S.coins-cost(w)):'ไม่พอ']];if(time&&!crew())rows.push(['ไม่มีช่าง รวมค่าผู้รับเหมาแล้ว',`+${CON*100}%`]);if(time)rows.push(['เวลาก่อสร้าง',`${Math.ceil(time(w))} วินาที`]);pr.replaceChildren(...rows.flatMap(([a,b])=>[el('dt',{textContent:a}),el('dd',{textContent:b})]));ok.textContent=yes;ok.disabled=S.coins<cost(w);
@@ -601,7 +613,7 @@ const pace2=()=>S.spd<2?1:!$('veil').hidden||place||ghost||cop||(had&&!sky.bar)|
 /* ===== รถเมล์ รถตู้ ===== */
 let ride=null,nextRide=12e3,lastRide='van';
 const busCost=()=>1500*4**S.bus, vanCost=()=>4000*4**S.van;
-function rideTick(now){if(ride){const e=(now-ride.t)/1000;if(e>=5&&!ride.out){ride.out=true;const k=S.rooms.filter(r=>!r.end&&!r.bk&&!r.vac&&(T[r.id].jobs&&isOpen(r.id)||r.id==='lobby')),lv=S[ride.k];if(k.length)for(let i=0;i<2+lv;i++)visit(k[Math.random()*k.length|0],1,{x0:ride.k==='bus'?-46-i*3:-84-i*3,bag:ride.k==='van'&&i%2===0});earn(E.avg*3*lv);beep(ride.k==='bus'?260:420,.12)}if(e>17)ride=null;return}
+function rideTick(now){if(ride){const e=(now-ride.t)/1000;if(e>=5&&!ride.out){ride.out=true;const k=S.rooms.filter(r=>!r.end&&!r.bk&&!r.vac&&(T[r.id].jobs&&isOpen(r.id)||r.id==='lobby')),lv=S[ride.k];if(k.length)for(let i=0;i<2+lv;i++)visit(k[Math.random()*k.length|0],1,{x0:ride.k==='bus'?-46-i*3:-84-i*3,bag:ride.k==='van'&&i%2===0});if(k.some(r=>T[r.id].jobs))earn(E.avg*3*lv);beep(ride.k==='bus'?260:420,.12)}if(e>17)ride=null;return}
  if(now>nextRide&&S.f&&fl<=.12&&!truck()&&!bike()&&(S.bus||S.van)){lastRide=S.bus&&(lastRide==='van'||!S.van)?'bus':'van';ride={k:lastRide,t:now};nextRide=now+32e3+Math.random()*16e3}}
 const rideX=now=>{const e=(now-ride.t)/1000,a=ride.k==='bus'?-92:-118;return e<4?-270+(a+270)*(1-(1-e/4)**2):e<10?a:a+560*((e-10)/7)**2};
 const busPic=r=>{r(0,0,56,26,'#a8dbe6');r(0,21,56,5,'#7d7468');r(6,5,42,15,'#f2e3c2');r(6,13,42,4,'#c9452f');for(let i=0;i<5;i++)r(9+i*6.5,7,5,5,'#26404a');r(42,7,5,9,'#26404a');for(const a of[12,36]){r(a,18,6,6,'#15151c');r(a+2,20,2,2,'#8fa0aa')}r(2,2,1,20,'#5c7482');r(0,2,5,5,'#2b6fc9')};
@@ -609,6 +621,13 @@ const vanPic=r=>{r(0,0,56,26,'#ffc27a');r(0,21,56,5,'#7d7468');r(10,7,34,13,'#ee
 function busSheet(){if(!S.f){toast('สร้างชั้น 1 ก่อนนะ');return}if(S.bus>=3){toast('ป้ายรถเมล์ระดับสูงสุดแล้ว');return}const nw=!S.bus;ask({title:nw?'สร้างป้ายรถเมล์':`อัปเกรดป้ายรถเมล์เป็นระดับ ${S.bus+1}`,pic:thumb({pic:busPic}),text:`ร้านทุกร้าน +${(S.bus+1)*8}% และรถเมล์มาส่งลูกค้าหน้าตึกเป็นรอบ`,cost:busCost,yes:nw?'ยืนยันสร้างป้าย':'ยืนยันอัปเกรด',go:()=>{S.bus++;nextRide=0;goRide('ป้ายรถเมล์',S.bus)}})}
 function vanSheet(){if(!S.f){toast('สร้างชั้น 1 ก่อนนะ');return}if(star()<2){toast('คิวรถตู้ปลดล็อกที่โคม 2');return}if(S.van>=3){toast('คิวรถตู้ระดับสูงสุดแล้ว');return}const nw=!S.van;ask({title:nw?'เปิดคิวรถตู้':`ขยายคิวรถตู้เป็นระดับ ${S.van+1}`,pic:thumb({pic:vanPic}),text:`พานักท่องเที่ยวมาลง นวด เสื้อผ้า ร้านอาหาร บาร์ เกมตู้ +${(S.van+1)*12}%`,cost:vanCost,yes:nw?'ยืนยันเปิดคิว':'ยืนยันขยาย',go:()=>{S.van++;nextRide=0;goRide('คิวรถตู้',S.van)}})}
 function goRide(n,lv){close();cx=-66-vw/2;cam=-vh*.66;clampCam();beep(740,.25);calc();toast(`${n}ระดับ ${lv} เปิดแล้ว`);ui();save()}
+/* ตัวเลขลอยตอนเงินเพิ่มหรือลด ไม่นับรายได้ที่ไหลเข้าทุกวินาที */
+let mPrev=null,mUp=0,mDn=0,mAt=0;
+function money(now,flowIn){if(mPrev===null||mPrev.g!==S.g){mPrev={g:S.g,c:S.coins};mUp=mDn=0;return}const d=S.coins-mPrev.c-flowIn;mPrev.c=S.coins;if(d<-.5)mDn-=d;else if(d>Math.max(2,E.inc*.8))mUp+=d;
+ if(now-mAt<300||(mUp<1&&mDn<1))return;mAt=now;const up=mUp>=1,v=up?mUp:mDn,big=v>Math.max(500,E.avg*(up?15:20));if(up)mUp=0;else mDn=0;
+ const e=el('b',{className:(up?'up':'dn')+(big?' big':''),textContent:(up?'+':'−')+fmt(v)}),box=$('mfx');while(box.childElementCount>14)box.firstChild.remove();box.append(e);setTimeout(()=>e.remove(),1250);
+ if(up&&big)for(let i=0;i<8;i++){const c=el('i');c.style.cssText=`left:${20+i*6}px;--x:${Math.round(Math.cos(i*.8)*60)}px;--y:${Math.round(-10+Math.sin(i*.8)*34)}px;animation-delay:${i*.03}s`;box.append(c);setTimeout(()=>c.remove(),1150)}
+ const k=$('coin');k.className='';void k.offsetWidth;k.className=up?'up':'dn'}
 let lastH=-1;
 function tick(dt){const d=dayNo();const sp=pace2();S.clk+=dt*1440/DAY*sp;if(sp>1){const k=dt*1000*(sp-1);if(S.job)S.job.end-=k;for(const r of S.rooms){if(r.end)r.end-=k;if(r.ad)r.ad-=k;if(r.fx>0)r.fx-=k/1000}for(const b in S.bf)S.bf[b]-=k;S.boost-=k;S.hz-=k}const h=Math.floor(hm());if(h!==lastH){lastH=h;calc()}
  if(dayNo()>d&&S.f){const made=Math.max(0,S.earned-S.d0),v=E.rent*DAY/4;if(v>0)earn(v);S.d0=S.earned;beep(740,.15);toast(`เช้าวันที่ ${dayNo()} เมื่อวานหาได้ ${fmt(made)}${v>=1?` เก็บค่าเช่าเพิ่ม ${fmt(v)}`:''}`);newDay()}
@@ -676,7 +695,7 @@ function camSheet(){if(!S.f){toast('สร้างชั้น 1 ก่อน�
 const solPic=r=>{r(0,0,56,26,'#9fd8dc');r(42,3,7,7,'#fff2c0');r(0,21,56,5,'#ff6a55');for(let j=0;j<2;j++)for(let m=0;m<7;m++)r(5+j*19+m*.9,18-m*1.6,15,1.7,m%2?'#1d3f7a':'#2b5fb0')};
 function solarSheet(){if(!S.f){toast('สร้างชั้น 1 ก่อนนะ');return}if(S.sol>=6){toast('ติดโซลาร์เซลล์เต็มหลังคาแล้ว');return}ask({title:S.sol?`เพิ่มโซลาร์เซลล์แผงที่ ${S.sol+1}`:'ติดโซลาร์เซลล์บนหลังคา',pic:thumb({pic:solPic}),text:`ได้ไฟเพิ่ม 4 ต่อแผง หน้าร้อนแรงขึ้น หน้าฝนแรงลง มีแบตเก็บไว้ใช้กลางคืน และช่วยลดค่าไฟรายเดือน`,cost:solCost,yes:'ยืนยันติดตั้ง',go:()=>{S.sol++;close();cx=-HX();cam=-S.f*H-vh*.35;clampCam();pop(40,S.f*H+12);beep(720,.2);calc();toast(`โซลาร์เซลล์ ${S.sol} แผง ผลิตไฟ ${solar()}`);ui();save()}})}
 function clockSheet(){const box=el('dl'),now=el('p'),ren=()=>{const ids=[...new Set(S.rooms.map(r=>r.id))].filter(i=>T[i].jobs).sort((a,b)=>isOpen(b)-isOpen(a));now.textContent=`วันที่ ${dayNo()} เวลา ${clockText()} วันนี้หาได้ ${fmt(Math.max(0,S.earned-S.d0))} เหรียญ`;box.replaceChildren(...ids.flatMap(i=>[el('dt',{textContent:`${T[i].n} ${hrText(i)}`}),el('dd',{textContent:isOpen(i)?'เปิดอยู่':'ปิด',style:`color:${isOpen(i)?'#ffcf4a':'#9dbab4'}`})]))};
- open('เวลาและฤดู',now,el('p',{textContent:`หน้า${sea().n}: ${sea().d}`}),el('p',{textContent:`เปลี่ยนฤดูอีก ${4-(dayNo()-1)%4} วัน บิลค่าน้ำค่าไฟมาทุก 4 วัน ภาษีทุก 12 วัน`}),el('p',{textContent:'รถพุ่มพวงมา 7:00 และ 16:30 ตั้งแต่วันที่ 2 เมื่อมี 7 ห้องขึ้นไป'}),el('p',{textContent:'1 วันในเกมเท่ากับ 6 นาทีจริง ร้านที่เปิดได้เงิน x1.5 ร้านที่ปิดได้ x0.4 ค่าเช่าห้องเก็บทุกเช้า 6:00 ตอนปิดเกมคิดรายได้เฉลี่ยทั้งวัน'}),box);live=ren;ren()}
+ open('เวลาและฤดู',now,el('p',{textContent:`หน้า${sea().n}: ${sea().d}`}),el('p',{textContent:`เปลี่ยนฤดูอีก ${4-(dayNo()-1)%4} วัน บิลค่าน้ำค่าไฟมาทุก 4 วัน ภาษีทุก 12 วัน`}),el('p',{textContent:'รถพุ่มพวงมา 7:00 และ 16:30 ตั้งแต่วันที่ 2 เมื่อมี 7 ห้องขึ้นไป'}),el('p',{textContent:'1 วันในเกมเท่ากับ 6 นาทีจริง ร้านที่เปิดได้เงิน x1.5 ร้านที่ปิดได้ x0.4 และไม่มีทิป ค่าเช่าห้องเก็บทุกเช้า 6:00 ตอนปิดเกมคิดรายได้เฉลี่ยทั้งวัน'}),box);live=ren;ren()}
 const clockText=()=>{const m=Math.floor(S.clk%1440/10)*10;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
 let rg;function rainSound(){if(!ac||ac.state!=='running')return;if(!rg){const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0),n=ac.createBufferSource(),q=ac.createBiquadFilter();for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;rg=ac.createGain();rg.gain.value=0;n.buffer=b;n.loop=true;q.type='lowpass';q.frequency.value=1800;n.connect(q).connect(rg).connect(sfx);n.start()}rg.gain.setTargetAtTime([0,.05,.1][sky.k],ac.currentTime,.8)}
 /* ศาลพระภูมิ: โบนัสทุกวันที่ 1 กับ 16 ถ้าไม่ได้เข้าวันนั้นยังรับย้อนหลังได้จนถึงรอบถัดไป */
@@ -755,7 +774,7 @@ function menuSheet(){
  const book=el('dl',{},...CB.flatMap((k,i)=>{const h=S.cb.includes(i);return[el('dt',{textContent:h?`${T[k[0]].n} + ${T[k[1]].n}`:`${T[k[0]].n} + ?`}),el('dd',{textContent:h?`+${k[3]}%`:'ยังไม่เจอ'})]})),rel=el('p',{textContent:S.rel.length?S.rel.map(i=>RL[i][0]).join(' · '):'ขุดชั้นใต้ดินเพื่อหาของเก่า'});
  const fs=el('dl',{},...FS.flatMap(f=>[el('dt',{textContent:f[1]}),el('dd',{textContent:fest()===f?'กำลังจัด +20%':f[2]})]));
  open('สมุดบันทึก',dl,el('b',{textContent:'เทศกาล รายได้ +20%'}),fs,el('b',{textContent:`สมุดห้องคู่ ${S.cb.length}/${CB.length}`}),book,el('b',{textContent:`ตู้โชว์ของเก่า ${S.rel.length}/${RL.length}`}),rel);live=ren;ren()}
-$('zIn').onclick=()=>zoomMid(1.35);$('zOut').onclick=()=>zoomMid(1/1.35);$('bHome').onclick=()=>{Z=1;size();cx=-HX();cam=-vh*.66;clampCam();$('bHome').hidden=true};$('bFloor').onclick=()=>{if(S.job){look(S.job.k,S.job.f);toast('แตะรัวๆ ที่จุดก่อสร้างเพื่อช่วยช่าง')}else floorPick()};function settingsSheet(){
+$('zIn').onclick=()=>zoomMid(1.35);$('zOut').onclick=()=>zoomMid(1/1.35);$('bHome').onclick=()=>{Z=1;size();cx=-HX();cam=-vh*.66;clampCam();$('bHome').hidden=true};$('bFloor').onclick=()=>{if(S.job){look(S.job.k,S.job.f);toast(`แตะจุดก่อสร้างเพื่อเร่ง ครั้งละ ${fmt(jobTap())}`)}else floorPick()};function settingsSheet(){
  const row=(name,id,on,tog,key)=>{const b=el('button'),r=el('input',{type:'range',id,min:0,max:100,value:Math.round(S[key]*100)}),ren=()=>{b.className=on()?'go':'alt';b.textContent=on()?'เปิด':'ปิด';b.setAttribute('aria-pressed',on());r.disabled=!on()};b.setAttribute('aria-label',name);r.setAttribute('aria-label','ความดัง'+name);b.onclick=()=>{tog();wake();vol();ren();beep(660);save()};r.oninput=()=>{S[key]=r.value/100;vol()};r.onchange=()=>{if(key==='vs')beep(660);save()};ren();return el('div',{className:'set'},el('b',{textContent:name}),b,r)};
  const ta=el('textarea',{id:'code',spellcheck:false,placeholder:'วางโค้ดเซฟที่นี่'}),cp=el('button',{className:'alt',textContent:'คัดลอกเซฟ'}),ld=el('button',{className:'alt',textContent:'โหลดโค้ดนี้'}),rs=el('button',{className:'alt',textContent:'รีเซ็ตเกม'});ta.setAttribute('aria-label','โค้ดเซฟ');
  cp.onclick=async()=>{ta.value=JSON.stringify(S);try{await navigator.clipboard.writeText(ta.value);toast('คัดลอกแล้ว')}catch{ta.select();toast('กดคัดลอกจากช่องข้อความ')}};
@@ -764,23 +783,23 @@ $('zIn').onclick=()=>zoomMid(1.35);$('zOut').onclick=()=>zoomMid(1/1.35);$('bHom
  open('ตั้งค่า',row('ดนตรี','vMus',()=>S.music,()=>S.music=!S.music,'vm'),row('เสียงเอฟเฟกต์','vSfx',()=>!S.mute,()=>S.mute=!S.mute,'vs'),el('b',{textContent:'สำรองเซฟเป็นข้อความ'}),ta,el('div',{className:'row'},cp,ld),el('div',{className:'row'},rs),...(BUILD==='dev'?[]:[(()=>{const b=el('button',{className:'alt',textContent:'เช็กอัปเดต'});b.onclick=()=>checkUpdate(true);return el('div',{className:'row'},b)})(),el('p',{textContent:'รุ่น '+BUILD})]))}
 // รีเซ็ตหรือโหลดเซฟแล้วยังใช้ค่าเสียงเดิม
 function keep(o){o.g=S.g+1;for(const k of['mute','music','vm','vs'])o[k]=S[k]}
-function resetSheet(){const no=el('button',{className:'go',textContent:'เล่นต่อ'}),ok=el('button',{className:'alt',textContent:'ยืนยันรีเซ็ต'});no.onclick=settingsSheet;ok.onclick=()=>{const o=fresh();keep(o);close();adopt(o);walkers=[];$('bHome').onclick();save();toast('ได้ที่ดินเปล่ากับเงินทุน 2,500 เหรียญ')};open('รีเซ็ตเกม',el('p',{textContent:`ตึก ${S.f} ชั้น เหรียญ ${fmt(S.coins)} และทุกอย่างจะหายถาวร ถ้าเสียดายให้กลับไปกดคัดลอกเซฟเก็บไว้ก่อน`}),el('div',{className:'row'},ok,no))}
+function resetSheet(){const no=el('button',{className:'go',textContent:'เล่นต่อ'}),ok=el('button',{className:'alt',textContent:'ยืนยันรีเซ็ต'});no.onclick=settingsSheet;ok.onclick=()=>{const o=fresh();keep(o);close();adopt(o);walkers=[];$('bHome').onclick();save();toast('ได้ที่ดินเปล่ากับเงินทุน 3,000 เหรียญ')};open('รีเซ็ตเกม',el('p',{textContent:`ตึก ${S.f} ชั้น เหรียญ ${fmt(S.coins)} และทุกอย่างจะหายถาวร ถ้าเสียดายให้กลับไปกดคัดลอกเซฟเก็บไว้ก่อน`}),el('div',{className:'row'},ok,no))}
 $('bClock').onclick=clockSheet;$('bCrew').onclick=crewSheet;$('bSpd').onclick=()=>{S.spd=S.spd%3+1;beep(400+S.spd*150,.07);toast(S.spd===1?'เวลาปกติ':`เร่งเวลา x${S.spd} เงินและงานก่อสร้างเร็วขึ้นด้วย`);ui();save()};$('bSet').onclick=settingsSheet;$('bBuild').onclick=buildSheet;$('bMenu').onclick=menuSheet;$('bClose').onclick=close;$('cancel').onclick=endPlace;$('veil').onclick=e=>{if(e.target===$('veil'))close()};
 addEventListener('keydown',e=>{if(e.key==='Escape'){close();endPlace()}});
 $('bGong').onclick=()=>{if(boosting()){toast('ลูกค้ากำลังแห่มา รายได้ x2 อยู่');return}if(S.gong<5){toast(`เก็บทิปอีก ${5-S.gong} ครั้งเพื่อตีฆ้อง`);return}S.gong=0;S.boost=Date.now()+3e5;if(!S.mute){audio();if(ac){sGong(TH(110),ac.currentTime+.01,.5,4);sChing(ac.currentTime+.02)}}toast('ตีฆ้องเรียกลูกค้า รายได้ x2 นาน 5 นาที');ui();save()};
 const active=()=>{const a=[];for(let i=0;a.length<3;i++)if(!S.done.includes(i))a.push(i);return a};
 function claim(i){const q=quest(i);if(S.done.includes(i)||qNow(q)<q[2])return;const a=star(),v=rew(q);earn(v);S.done.push(i);calc();beep(990,.2);toast(star()>a?`ได้โคม ${star()} รายได้ +10% เช็กห้องใหม่ในเมนูสร้าง`:`รับรางวัล ${fmt(v)} เหรียญ`);ui();save()}
 /* แนะนำทีละขั้นตอนเริ่มเกม */
-function guide(){if(had&&!sky.bar&&(sky.k||wet))return[wet?(sky.loss<sky.cap?`น้ำเข้าตึก! เสียวิละ ${fmt(lossRate())}`:'น้ำเข้าตึก! รีบกั้นพนัง'):`ฝนตก! น้ำจะเข้าใน ${Math.max(0,Math.ceil((sky.at-performance.now())/1000))+(sky.k===2?4:7)} วิ`,S.sand?'ใช้กระสอบทราย':`กั้นพนัง ${fmt(barCost())}`,()=>raise()];if(ghost)return[`ผีหลอก${T[ghost.r.id].n} ${fName(ghost.r.f)}! แตะรัวๆ`,`อีก ${Math.max(0,Math.ceil((ghost.end-performance.now())/1000))} วิ`,()=>{cx=-HX();cam=-(ghost.r.f+1)*H-vh*.45;clampCam();shoo()}];if(blessed())return['ศาลพระภูมิให้พรประจำรอบ',`รับ ${fmt(blessing())}`,bless];{const r=S.rooms.find(r=>r.bk&&!(r.fx>0));if(r&&!crew()&&!S.rooms.some(r=>r.id==='fix'))return[`${trouble(r)} ต้องมีห้องช่างถึงจะซ่อมได้`,'สร้างห้องช่าง',needShop];if(r&&fixing()<crew())return[`${trouble(r)} ${T[r.id].n} ${fName(r.f)}`,'ส่งช่าง',()=>{cx=-HX();cam=-(r.f+1)*H-vh*.45;clampCam();send(r)}]}{const k=bike();if(k&&k.stop&&S.loan&&S.loan.day<dayNo())return[`คนเก็บหนี้มาแล้ว เก็บใน ${Math.max(0,Math.ceil(30-k.e))} วิ`,`จ่าย ${fmt(Math.min(S.loan.inst,S.loan.owe))}`,collect]}if(broke()&&S.f&&S.coins<200&&E.inc*60<200&&!building()&&!S.job)return['เงินหมด! ต้องกู้นอกระบบ',`กู้ ${fmt(loanAmt())}`,loanSheet];{const r=S.rooms.find(r=>r.vac&&!r.ad);if(r&&S.coins>=adCost(r))return[`${T[r.id].n} ${fName(r.f)} ว่าง ไม่มีคนอยู่`,`หาคน ${fmt(adCost(r))}`,()=>adSheet(r)]}if(trash.length>=5&&!S.maid&&S.coins>=maidCost())return[`ตึกสกปรก รายได้ลด ${trash.length*2}%`,'จ้างป้า',maidSheet];if(cop)return['มีคนมาเรียกค่าคุ้มครอง','จัดการ',copSheet];if(S.bill)return[`บิลค่าน้ำค่าไฟ${S.bill.tax?'และภาษี':''}${dayNo()>S.bill.due?' เกินกำหนด!':''}`,`จ่าย ${fmt(billSum())}`,billSheet];if(E.p<0)return['ไฟไม่พอ รายได้เหลือครึ่งเดียว','เพิ่มไฟ',()=>{if(S.f&&S.sol<6)solarSheet();else buildSheet()}];if(E.a<0)return['น้ำไม่พอ รายได้เหลือครึ่งเดียว','เพิ่มน้ำ',buildSheet];if(E.jobs&&!E.pop&&S.f)return[`ไม่มีคนในตึก เสียค่าจ้าง ${fmt(E.wage)}/วิ`,'สร้างห้องพัก',()=>{const l=lack('studio');if(l)toast(l);else startPlace('studio')}];if(S.done.length>=3)return null;{const r=S.rooms.find(r=>r.end);if(r&&S.rooms.length<6)return[`กำลังสร้าง${T[r.id].n} แตะที่ห้องรัวๆ ให้เสร็จไว`,Math.max(0,Math.ceil((r.end-Date.now())/1000))+' วิ',()=>{cx=-HX();cam=-(r.f+1)*H-vh*.45;clampCam()}]}const has=id=>S.rooms.some(r=>r.id===id),put=id=>()=>{const l=lack(id);if(l)toast(l);else startPlace(id)};
- if(S.job&&(!S.f||!S.b))return['แตะรัวๆ ที่จุดก่อสร้าง ช่วยช่างให้เสร็จไว','ดู',()=>{look(S.job.k,S.job.f)}];
+function guide(){if(had&&!sky.bar&&(sky.k||wet))return[wet?(sky.loss<sky.cap?`น้ำเข้าตึก! เสียวิละ ${fmt(lossRate())}`:'น้ำเข้าตึก! รีบกั้นพนัง'):`ฝนตก! น้ำจะเข้าใน ${Math.max(0,Math.ceil((sky.at-performance.now())/1000))+(sky.k===2?4:7)} วิ`,S.sand?'ใช้กระสอบทราย':`กั้นพนัง ${fmt(barCost())}`,()=>raise()];if(ghost)return[`ผีหลอก${T[ghost.r.id].n} ${fName(ghost.r.f)}! แตะรัวๆ`,`อีก ${Math.max(0,Math.ceil((ghost.end-performance.now())/1000))} วิ`,()=>{cx=-HX();cam=-(ghost.r.f+1)*H-vh*.45;clampCam();shoo()}];if(blessed())return['ศาลพระภูมิให้พรประจำรอบ',`รับ ${fmt(blessing())}`,bless];{const r=S.rooms.find(r=>r.bk&&!(r.fx>0));if(r&&!crew()&&!S.rooms.some(r=>r.id==='fix'))return[`${trouble(r)} ต้องมีห้องช่างถึงจะซ่อมได้`,'สร้างห้องช่าง',needShop];if(r&&fixing()<crew())return[`${trouble(r)} ${T[r.id].n} ${fName(r.f)}`,'ส่งช่าง',()=>{cx=-HX();cam=-(r.f+1)*H-vh*.45;clampCam();send(r)}]}{const k=bike();if(k&&k.stop&&S.loan&&S.loan.day<dayNo())return[`คนเก็บหนี้มาแล้ว เก็บใน ${Math.max(0,Math.ceil(30-k.e))} วิ`,`จ่าย ${fmt(Math.min(S.loan.inst,S.loan.owe))}`,collect]}if(broke()&&S.f&&S.coins<200&&E.inc*60<200&&!building()&&!S.job)return['เงินหมด! ต้องกู้นอกระบบ',`กู้ ${fmt(loanAmt())}`,loanSheet];{const r=S.rooms.find(r=>r.vac&&!r.ad);if(r&&S.coins>=adCost(r))return[`${T[r.id].n} ${fName(r.f)} ว่าง ไม่มีคนอยู่`,`หาคน ${fmt(adCost(r))}`,()=>adSheet(r)]}if(trash.length>=5&&!S.maid&&S.coins>=maidCost())return[`ตึกสกปรก รายได้ลด ${trash.length*2}%`,'จ้างป้า',maidSheet];if(cop)return['มีคนมาเรียกค่าคุ้มครอง','จัดการ',copSheet];if(S.bill)return[`บิลค่าน้ำค่าไฟ${S.bill.tax?'และภาษี':''}${dayNo()>S.bill.due?' เกินกำหนด!':''}`,`จ่าย ${fmt(billSum())}`,billSheet];if(E.p<0)return['ไฟไม่พอ รายได้เหลือครึ่งเดียว','เพิ่มไฟ',()=>{if(S.f&&S.sol<6)solarSheet();else buildSheet()}];if(E.a<0)return['น้ำไม่พอ รายได้เหลือครึ่งเดียว','เพิ่มน้ำ',buildSheet];if(E.jobs&&!E.pop&&S.f)return[`ไม่มีคนในตึก เสียค่าจ้าง ${fmt(E.wage)}/วิ`,'สร้างห้องพัก',()=>{const l=lack('studio');if(l)toast(l);else startPlace('studio')}];if(S.done.length>=3)return null;{const r=S.rooms.find(r=>r.end);if(r&&S.rooms.length<6)return[`กำลังสร้าง${T[r.id].n} แตะเร่งได้ ครั้งละ ${fmt(roomTap(r))}`,Math.max(0,Math.ceil((r.end-Date.now())/1000))+' วิ',()=>{cx=-HX();cam=-(r.f+1)*H-vh*.45;clampCam()}]}const has=id=>S.rooms.some(r=>r.id===id),put=id=>()=>{const l=lack(id);if(l)toast(l);else startPlace(id)};
+ if(S.job&&(!S.f||!S.b))return[`ช่างกำลังก่อสร้าง แตะเร่งได้ ครั้งละ ${fmt(jobTap())}`,Math.max(0,Math.ceil((S.job.end-Date.now())/1000))+' วิ',()=>{look(S.job.k,S.job.f)}];
  if(!S.f)return['เริ่มจากสร้างชั้นแรกบนที่ดินเปล่า','สร้าง',floorPick];
  if(!S.b)return['ขุดชั้นใต้ดินไว้วางไฟกับน้ำ','ขุด',dig];
+ if(!has('fix')&&S.coins>=T.fix.cost)return['สร้างห้องช่างก่อน ค่าก่อสร้างจะถูกลง','วาง',put('fix')];
  if(!has('gen'))return['วางห้องปั่นไฟที่ชั้นใต้ดิน','วาง',put('gen')];
  if(!has('pump'))return['วางห้องปั๊มน้ำที่ชั้นใต้ดิน','วาง',put('pump')];
  if(!has('studio')&&!has('family'))return['สร้างห้องให้คนมาอยู่','วาง',put('studio')];
  if(!S.rooms.some(r=>T[r.id].jobs))return['เปิดร้านกาแฟ เริ่มหาเงิน','วาง',put('cafe')];
  if(!has('lobby'))return['วางล็อบบี้ที่ชั้น 1 ฟรี','วาง',put('lobby')];
- if(!has('fix')&&S.b&&S.coins>=T.fix.cost)return['สร้างห้องช่าง ค่าก่อสร้างจะถูกลง','วาง',put('fix')];
  return null}
 const near=()=>active().map(i=>{const q=quest(i);return{i,q,n:qNow(q)/q[2]}}).sort((a,b)=>b.n-a.n)[0];
 $('job').onclick=()=>{const g=guide();if(g){g[2]();return}const b=near();if(b.n>=1)claim(b.i);else boardSheet()};
@@ -796,7 +815,7 @@ function ui(){
  if(live&&!$('veil').hidden)live()}
 
 /* ===== อัปเดต ===== ไอคอนหน้าโฮมแคชหน้าเก่าไว้ เลยต้องถามเลขรุ่นล่าสุดเอง */
-const BUILD='270101-173554';
+const BUILD='270101-174227';
 async function checkUpdate(manual){if(BUILD==='dev')return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'}),v=String((await r.json()).v);
   if(v===BUILD){if(manual)toast('เป็นรุ่นล่าสุดแล้ว');return}
   const tried=new URLSearchParams(location.search).get('v')===v;if(tried&&!manual)return;
@@ -809,14 +828,15 @@ function adopt(o){S=o;tips=[];endPlace();calc();const v=away();clampCam();ui();w
 let nextWalk=0,arr=-1,last=0,lastUi=0,nextTip=0;
 function loop(now){
  requestAnimationFrame(loop);if(now-last<66)return;const dt=Math.min(.2,(now-last)/1000);last=now;
- const n=Date.now(),gap=(n-S.t)/1000;if(gap>60)welcome(away());else if(gap>0){earn(E.inc*gap*(boosting()?2:1)*pace2());S.t=n}
+ let flowIn=0;const n=Date.now(),gap=(n-S.t)/1000;if(gap>60)welcome(away());else if(gap>0){{const v=E.inc*gap*(boosting()?2:1)*pace2();earn(v);flowIn=v}S.t=n}
  if(S.job&&n>=S.job.end)finish();
  if(Math.abs(lift-liftTo)<.05){lift=liftTo;if(Math.random()<.02)liftTo=Math.floor(Math.random()*(Math.min(S.lt+1,S.f)+S.b))-S.b}else lift+=Math.sign(liftTo-lift)*dt*1.5;
- if(S.tr){const a=Math.floor(now/1000/TC);if(now/1000%TC>8&&arr!==a){arr=a;const k=S.rooms.filter(r=>!r.end&&(T[r.id].jobs&&isOpen(r.id)||r.id==='lobby'));for(let i=0;i<3+S.tr&&k.length;i++)visit(k[Math.random()*k.length|0],1,{x0:262+i*9});earn(E.inc*3*S.tr)}}
+ if(S.tr){const a=Math.floor(now/1000/TC);if(now/1000%TC>8&&arr!==a){arr=a;const k=S.rooms.filter(r=>!r.end&&(T[r.id].jobs&&isOpen(r.id)||r.id==='lobby'));for(let i=0;i<3+S.tr&&k.length;i++)visit(k[Math.random()*k.length|0],1,{x0:262+i*9});if(k.some(r=>T[r.id].jobs))earn(E.inc*3*S.tr)}}
+ tips=tips.filter(p=>isOpen(p.r.id)&&!p.r.bk&&!p.r.end);
  weather(now,dt);tick(dt);truckTick();loanTick();cleanTick(now,dt);riderTick(now);rideTick(now);crewTick(now,dt);
  if(now>nextWalk){const h=hm(),k=S.rooms.filter(r=>!r.end&&!r.bk&&!r.vac).filter(r=>T[r.id].pop?h>=6&&h<23:T[r.id].jobs&&isOpen(r.id));nextWalk=now+(2500+Math.random()*4000)*(1+6/(k.length+1));if(k.length&&!wet){const r=k[Math.random()*k.length|0];visit(r,1,{back:T[r.id].pop?h<11||(h<16&&Math.random()<.5):Math.random()<.4,x0:Math.random()<.7?-118:300})}}
- if(now>nextTip){nextTip=now+(fairOn()?3000+Math.random()*3500:7000+Math.random()*9000)*(buff('snack')?.5:1);const k=S.rooms.filter(r=>T[r.id].jobs&&!r.end&&!r.bk&&!tips.some(p=>p.r===r));if(tips.length<4&&k.length)tips.push({r:k[Math.random()*k.length|0]})}
- draw(now);
+ if(now>nextTip){nextTip=now+(fairOn()?3000+Math.random()*3500:7000+Math.random()*9000)*(buff('snack')?.5:1);const k=S.rooms.filter(r=>T[r.id].jobs&&isOpen(r.id)&&!r.end&&!r.bk&&!tips.some(p=>p.r===r));if(tips.length<4&&k.length)tips.push({r:k[Math.random()*k.length|0]})}
+ money(now,flowIn);draw(now);
  if(now-lastUi>500){lastUi=now;ambient(now);if(!E.raw)calc();ui();rainSound();if((now/500|0)%10===0)save();}}
 function start(d){
  let o=null;try{o=clean(JSON.parse(localStorage.getItem(KEY)))}catch{}
